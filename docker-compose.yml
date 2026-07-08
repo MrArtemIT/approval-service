@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      # креды только для локального запуска
+      POSTGRES_USER: approval
+      POSTGRES_PASSWORD: approval
+      POSTGRES_DB: approval
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U approval -d approval"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://approval:approval@db:5432/approval
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
